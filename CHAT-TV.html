@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stream Chat Premium</title>
+    <style>
+        :root {
+            --bg-main: #000;
+            --bg-panel: #18181c;
+            --bg-input: #1f1f24;
+            --border-color: #2d2d35;
+            --accent-green: #11af45; 
+            --neon-green: #00ff66;
+            --text-main: #ffffff;
+            --text-muted: #aaaaaa;
+            --bubble-other: #24242b;
+            --bubble-me: #0a2f14; 
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; 
+            background: #000; color: var(--text-main); 
+            height: 100dvh; 
+            overflow: hidden; 
+            display: flex;
+            flex-direction: column;
+        }
+
+        .app-container {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        #left-panel {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            flex-shrink: 0;
+        }
+
+        #right-panel {
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+            overflow: hidden;
+            background: var(--bg-main);
+            border-left: 1px solid var(--border-color);
+            min-height: 0;
+        }
+
+        /* PC: Lado a Lado */
+        @media (min-width: 900px) {
+            .app-container { flex-direction: row; }
+            #left-panel { width: 60%; height: 100%; overflow-y: auto; border-right: 1px solid var(--border-color); }
+            #right-panel { width: 40%; height: 100%; }
+        }
+
+        /* VIDEO */
+        #video-container { width: 100%; background: #000; flex-shrink: 0; }
+        video { width: 100%; display: block; aspect-ratio: 16/9; outline: none; }
+
+        /* BARRA DE ESTADO */
+        #status-bar {
+            display: flex; align-items: center; background: #000; 
+            padding: 8px 12px; border-bottom: 1px solid var(--border-color);
+            gap: 15px; flex-shrink: 0; justify-content: space-between;
+        }
+        .status-left { display: flex; align-items: center; gap: 12px; }
+        .envivo-badge { display: flex; align-items: center; color: var(--accent-green); font-weight: 800; gap: 4px; }
+        .envivo-icon { font-size: 14px; margin-top: -2px; }
+        .envivo-text { font-size: 10px; line-height: 1.1; display: flex; flex-direction: column; }
+        .channel-info { color: var(--text-main); font-size: 15px; font-weight: 500; display: flex; align-items: center; gap: 6px; }
+        .channel-time { color: var(--text-muted); font-size: 12px; display: flex; align-items: center; gap: 4px; margin-left: 4px; }
+        .status-right { display: flex; align-items: center; gap: 6px; color: var(--text-muted); font-size: 13px; }
+        .status-right .user-name-display { color: var(--text-main); font-weight: 500; }
+
+        /* CANAL ÚNICO */
+        #controles { display: flex; padding: 8px 12px; background: var(--bg-main); flex-shrink: 0; border-bottom: 1px solid var(--border-color); }
+        .channel-btn { 
+            background: var(--bg-input); color: var(--neon-green); 
+            border: 1px solid var(--neon-green); padding: 0 16px; border-radius: 20px; 
+            font-size: 13px; font-weight: bold; height: 32px; display: flex; align-items: center;
+            box-shadow: 0 0 8px rgba(0, 255, 102, 0.2);
+        }
+
+        /* CABECERA CHAT */
+        #chat-header {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 10px 15px; background: #000; border-bottom: 1px solid var(--border-color);
+            font-size: 15px; font-weight: bold; flex-shrink: 0;
+        }
+        .chat-title { display: flex; align-items: center; gap: 8px; }
+        .chat-online { display: flex; align-items: center; gap: 6px; color: var(--text-muted); font-size: 13px; font-weight: normal; }
+
+        /* ÁREA DE CHAT */
+        #chat-box { 
+            flex-grow: 1; display: flex; flex-direction: column; 
+            background: var(--bg-main); overflow: hidden; min-height: 0; 
+        }
+        #chat { 
+            flex-grow: 1; overflow-y: auto; padding: 12px 15px; 
+            display: flex; flex-direction: column; gap: 10px; scroll-behavior: smooth; 
+        }
+
+        /* BURBUJAS */
+        .msg-wrapper { display: flex; flex-direction: column; width: 100%; }
+        .msg-wrapper.me { align-items: flex-end; }   
+        .msg-wrapper.other { align-items: flex-start; } 
+        .msg-container { display: flex; flex-direction: column; max-width: 80%; }
+        .user-nick { font-size: 11px; color: #4f4; margin-bottom: 2px; font-weight: bold; padding: 0 4px; }
+        .msg-wrapper.me .user-nick { text-align: right; color: var(--accent-green); }
+        .bubble { padding: 8px 12px; font-size: 14px; line-height: 1.4; border: 1px solid var(--border-color); }
+        .msg-wrapper.other .bubble { background: var(--bubble-other); border-radius: 4px 12px 12px 12px; color: #eee; }
+        .msg-wrapper.me .bubble { background: var(--bubble-me); border-color: var(--accent-green); box-shadow: inset 0 0 6px rgba(17, 175, 69, 0.2); border-radius: 12px 4px 12px 12px; color: #fff; }
+
+        /* INPUT FIJO ABAJO */
+        #input-area { 
+            padding: 10px 12px; background: var(--bg-panel); 
+            display: flex; gap: 8px; border-top: 1px solid var(--border-color); 
+            align-items: center; flex-shrink: 0; 
+        }
+        .name-wrapper { background: var(--bg-input); border: 1px solid var(--border-color); border-radius: 12px; height: 42px; display: flex; align-items: center; padding: 0 10px; }
+        .name-wrapper:hover { border-color: var(--neon-green); }
+        #user-input { width: 70px; background: transparent; border: none; color: var(--accent-green); font-weight: 500; font-size: 15px; outline: none; }
+        #user-input:disabled { color: var(--text-muted); }
+        #msg-input { flex-grow: 1; min-width: 0; background: var(--bg-input); border: 1px solid var(--border-color); color: white; padding: 0 14px; height: 42px; border-radius: 12px; outline: none; font-size: 15px; }
+        #msg-input::placeholder { color: #666; }
+        #msg-input:hover, #msg-input:focus { border-color: var(--neon-green); box-shadow: 0 0 6px rgba(0, 255, 102, 0.25); }
+        #btn-enviar { background: var(--accent-green); border: none; width: 42px; height: 42px; min-width: 42px; border-radius: 12px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+        #btn-enviar:hover { background: var(--neon-green); box-shadow: 0 0 8px rgba(0, 255, 102, 0.4); }
+        .send-icon { width: 18px; height: 18px; stroke: #000; stroke-width: 1.5; fill: none; stroke-linejoin: round; stroke-linecap: round; margin-right: 2px; }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- LADO IZQUIERDO -->
+        <div id="left-panel">
+            <div id="video-container">
+                <video id="reproductor" controls autoplay>
+                    <source id="video-source" src="https://imagenuniversaltv.net:3771/live/iutvlive.m3u8" type="video/mp4">
+                </video>
+            </div>
+
+            <div id="status-bar">
+                <div class="status-left">
+                    <div class="envivo-badge">
+                        <div class="envivo-icon">((•))</div>
+                        <div class="envivo-text"><span>EN</span><span>VIVO</span></div>
+                    </div>
+                    <div class="channel-info">
+                        📺 <span id="nombre-canal-actual">UNIVERSAL TV</span>
+                        <div class="channel-time">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                            <span id="reloj-falso">20:25:15</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="status-right">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                    <span class="user-name-display" id="display-top-name">Anónimo</span>
+                </div>
+            </div>
+
+            <div id="controles">
+                <button class="channel-btn">♻️ UNIVERSAL TV</button>
+            </div>
+        </div>
+
+        <!-- LADO DERECHO (Chat) -->
+        <div id="right-panel">
+            <div id="chat-header">
+                <div class="chat-title">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent-green)" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                    Chat en Vivo
+                </div>
+                <div class="chat-online">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                    Online
+                </div>
+            </div>
+
+            <div id="chat-box">
+                <div id="chat"></div>
+                
+                <div id="input-area">
+                    <div class="name-wrapper">
+                        <input type="text" id="user-input" placeholder="Nombre" oninput="actualizarNombreArriba()">
+                    </div>
+                    <input type="text" id="msg-input" placeholder="Escribe un mensaje...">
+                    <button id="btn-enviar" onclick="enviarMensaje()">
+                        <svg class="send-icon" viewBox="0 0 24 24"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let pausaScroll = false;
+        let temporizadorPausa;
+        const SEGUNDOS_DE_PAUSA = 10;
+
+        window.onload = () => {
+            const savedNick = localStorage.getItem('chat_nick');
+            if (savedNick) {
+                document.getElementById('user-input').value = savedNick;
+                document.getElementById('user-input').disabled = true;
+                actualizarNombreArriba();
+            }
+            
+            const chatDiv = document.getElementById('chat');
+            chatDiv.addEventListener('scroll', () => {
+                const estaAlFinal = (chatDiv.scrollHeight - chatDiv.scrollTop - chatDiv.clientHeight) < 20;
+                if (!estaAlFinal) {
+                    activarPausaScroll();
+                }
+            });
+            
+            setInterval(() => {
+                const ahora = new Date();
+                document.getElementById('reloj-falso').innerText = ahora.toLocaleTimeString('es-ES', {hour12: false});
+            }, 1000);
+
+            actualizar();
+        };
+
+        function actualizarNombreArriba() {
+            const nombre = document.getElementById('user-input').value.trim();
+            document.getElementById('display-top-name').innerText = nombre || "Anónimo";
+            
+            if (nombre && nombre !== "Anónimo") {
+                localStorage.setItem('chat_nick', nombre);
+            }
+        }
+
+        function activarPausaScroll() {
+            pausaScroll = true;
+            clearTimeout(temporizadorPausa);
+            temporizadorPausa = setTimeout(() => {
+                pausaScroll = false;
+            }, SEGUNDOS_DE_PAUSA * 1000);
+        }
+
+        async function enviarMensaje() {
+            const userInput = document.getElementById('user-input');
+            const msgInput = document.getElementById('msg-input');
+            const user = userInput.value.trim() || 'Anónimo';
+            const msg = msgInput.value.trim();
+            if (!msg) return;
+
+            if (!localStorage.getItem('chat_nick') && user !== 'Anónimo') {
+                localStorage.setItem('chat_nick', user);
+                userInput.disabled = true;
+            }
+
+            try {
+                await fetch('/messages', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({user, msg})
+                });
+                msgInput.value = '';
+                pausaScroll = false; 
+                actualizar();
+            } catch (e) {
+                console.error("Error al enviar mensaje", e);
+            }
+        }
+
+        function renderizarChat(textoRaw) {
+            const chatDiv = document.getElementById('chat');
+            const lineas = textoRaw.trim().split('\n');
+            const currentUser = document.getElementById('user-input').value.trim() || 'Anónimo';
+            chatDiv.innerHTML = '';
+            
+            const regexEnlace = /(https?:\/\/[^\s]+)/g;
+            
+            lineas.forEach(linea => {
+                if(!linea.includes(':')) return;
+                
+                const partes = linea.split(':');
+                const nombre = partes[0].trim();
+                let mensaje = partes.slice(1).join(':').trim();
+                
+                if(nombre === "CANAL" || nombre === "SISTEMA") return; 
+
+                if (mensaje.includes('http')) {
+                    mensaje = mensaje.replace(regexEnlace, '<a href="$1" target="_blank" style="color: #4ea8de; text-decoration: underline; font-weight: bold;">$1</a>');
+                }
+
+                const isMe = (nombre === currentUser);
+                
+                const wrapper = document.createElement('div');
+                wrapper.className = `msg-wrapper ${isMe ? 'me' : 'other'}`;
+                
+                const container = document.createElement('div');
+                container.className = 'msg-container';
+                
+                container.innerHTML = `
+                    <div class="user-nick">${nombre}</div>
+                    <div class="bubble">${mensaje}</div>
+                `;
+                
+                wrapper.appendChild(container);
+                chatDiv.appendChild(wrapper);
+            });
+
+            if (!pausaScroll) {
+                chatDiv.scrollTop = chatDiv.scrollHeight;
+            }
+        }
+
+        async function actualizar() {
+            try {
+                const res = await fetch('/messages');
+                const data = await res.json();
+                renderizarChat(data.messages);
+            } catch (e) { }
+        }
+
+        setInterval(actualizar, 2000);
+
+        document.getElementById('msg-input').addEventListener('keypress', (e) => {
+              if (e.key === 'Enter') {
+                  enviarMensaje();
+              }
+        });
+    </script>
+</body>
+</html>
