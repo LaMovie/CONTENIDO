@@ -261,7 +261,7 @@
             }
 
             try {
-                await fetch('/messages', {
+                await fetch('https://welfare-slip-macro-hearing.trycloudflare.com', {
                     method: 'POST',
                     headers: {'Content-Type': 'application/json'},
                     body: JSON.stringify({user, msg})
@@ -319,7 +319,7 @@
 
         async function actualizar() {
             try {
-                const res = await fetch('/messages');
+                const res = await fetch('https://welfare-slip-macro-hearing.trycloudflare.com');
                 const data = await res.json();
                 renderizarChat(data.messages);
             } catch (e) { }
