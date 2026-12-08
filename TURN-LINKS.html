@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+   <meta charset="UTF-8"/>
+   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+   <title>🔗 TURN LINKS 🔗</title>
+<style>
+   body {
+      background-color: #000;
+      color: #4f9;
+      font-family: monospace;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+   }
+   .container {
+      background: #111;
+      border: 2px solid #4f9;
+      padding: 20px;
+      border-radius: 8px;
+      width: 100%;
+      max-width: 600px;
+      box-shadow: 0 0 15px rgba(79, 253, 153, 0.2);
+   }
+   input, textarea {
+      width: 100%;
+      padding: 10px;
+      margin: 10px 0;
+      background: #000;
+      color: #4f9;
+      border: 1px solid #4f9;
+      font-family: monospace;
+      box-sizing: border-box;
+   }
+   textarea {
+      height: 80px;
+      resize: none;
+      cursor: pointer;
+   }
+   button {
+      width: 100%;
+      padding: 10px;
+      margin: 10px 0;
+      background: #4f9;
+      color: #000;
+      border: none;
+      font-family: monospace;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+   }
+   button:hover {
+      background: #3ce;
+   }
+   button:active {
+      transform: scale(0.98);
+   }
+   .btn-copiar {
+      background: #222;
+      color: #4f9;
+      border: 1px solid #4f9;
+   }
+   .btn-copiar:hover {
+      background: #4f9;
+      color: #000;
+   }
+   #A {
+       color: blue;
+   }
+</style>
+</head>
+<body>
+
+<div class="container">
+   <h2>🔗 TURN LINKS 🔗</h2>
+   <input type="text" id="I" placeholder="Pega tu enlace aquí..." value="">
+   <button onclick="convertirEnlace()">Convertir Enlace</button>
+   
+   <textarea id="REST" readonly placeholder="Resultado..." onclick="seleccionarTodo()"></textarea>
+   <button class="btn-copiar" id="btnCopiar" onclick="copiar()">📋 Copiar al Portapapeles</button>
+   
+   <br/><br/>
+   <a id="A" href="">🔗🔗🔗</a>
+</div>
+
+<script>
+function convertirEnlace() {
+ 
+   var REGEX = /https?:\/\/[^\/]+\.com/i;
+   var URL = I.value.replace(REGEX, "https://latino.solo-latino.com");
+   
+      REST.value = URL;
+      A.href = URL;
+}
+
+
+// 📋Selecciona automáticamente todo el texto al hacer clic en el textarea
+function seleccionarTodo() {
+   const outputArea = document.getElementById("REST");
+   if (outputArea.value.trim() !== "") {
+      outputArea.focus();
+      outputArea.select();
+      outputArea.setSelectionRange(0, 99999); // Compatible con móviles
+   }
+}
+
+function copiar() {
+   const outputArea = document.getElementById("REST");
+   const texto = outputArea.value;
+   const btn = document.getElementById("btnCopiar");
+   
+   if (!texto.trim()) {
+      alert("Primero debes convertir un enlace.");
+      return;
+   }
+
+   // 1. Seleccionar el texto dentro del textarea
+   seleccionarTodo();
+
+   // 2. Intentar copiar de manera universal
+   try {
+      let copiado = false;
+      copiado = document.execCommand('copy');
+      
+      if (!copiado && navigator.clipboard) {
+         navigator.clipboard.writeText(texto);
+         copiado = true;
+      }
+
+      if (copiado) {
+         const textoOriginal = btn.innerHTML;
+         btn.innerHTML = "✅ ¡Copiado!";
+         btn.style.background = "#fff";
+         btn.style.color = "#000";
+
+         setTimeout(() => {
+            btn.innerHTML = textoOriginal;
+            btn.style.background = "";
+            btn.style.color = "";
+         }, 2000);
+      } else {
+         alert("El texto ha sido seleccionado. Puedes pulsar 'Copiar' en el menú de tu pantalla.");
+      }
+   } catch (err) {
+      alert("Texto seleccionado. Usa la opción 'Copiar' de tu dispositivo.");
+   }
+}
+</script>
+</body>
+</html>
