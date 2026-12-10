@@ -3,131 +3,176 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Media Downloader</title>
+<title>Descargador de Video</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:#000;color:#eee;font-family:system-ui,sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px}
-.box{width:100%;max-width:500px;background:#0c0c0c;border:1px solid #222;border-radius:10px;padding:22px}
-h1{font-size:1.15rem;color:#4f9;margin-bottom:14px;letter-spacing:.5px}
-label{display:block;font-size:.82rem;color:#aaa;margin-bottom:6px}
-input{width:100%;padding:11px 12px;border-radius:6px;border:1px solid #2a2a2a;background:#141414;color:#fff;font-size:.95rem;margin-bottom:12px}
+body{background:#000;color:#f2f2f2;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px}
+.card{width:100%;max-width:480px;background:#0b0b0b;border:1px solid #222;border-radius:12px;padding:22px;box-shadow:0 12px 32px rgba(0,0,0,.65)}
+h1{font-size:1.15rem;color:#4f9;margin-bottom:16px;letter-spacing:.4px}
+label{display:block;font-size:.82rem;color:#aaa;margin-bottom:7px}
+input{width:100%;padding:12px;border-radius:8px;border:1px solid #292929;background:#141414;color:#fff;font-size:.95rem;margin-bottom:14px}
 input:focus{outline:none;border-color:#4f9}
-button{width:100%;padding:11px;border:none;border-radius:6px;background:#4f9;color:#000;font-weight:700;font-size:.95rem;cursor:pointer}
-button:disabled{opacity:.5;cursor:not-allowed}
+button{width:100%;padding:12px;border:none;border-radius:8px;background:#4f9;color:#000;font-weight:700;font-size:.95rem;cursor:pointer;transition:opacity .2s}
+button:disabled{opacity:.45;cursor:not-allowed}
 
-.loader-box{display:none;margin-top:16px;padding:14px;border-radius:8px;background:#111;border:1px solid #1f3;align-items:center;gap:12px}
-.loader-box.active{display:flex}
-.spinner{width:22px;height:22px;flex:0 0 22px;border:3px solid rgba(79,255,153,.2);border-top-color:#4f9;border-radius:50%;animation:spin .8s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-.loader-title{font-size:.9rem;font-weight:700;color:#4f9}
-.loader-sub{font-size:.78rem;color:#aaa;margin-top:2px}
+.espera{display:none;margin-top:16px;padding:14px;border-radius:8px;background:#101512;border:1px solid #1e462c;align-items:center;gap:14px}
+.espera.visible{display:flex}
+.spinner{width:24px;height:24px;flex:0 0 24px;border:3px solid rgba(79,255,153,.2);border-top-color:#4f9;border-radius:50%;animation:giro .8s linear infinite}
+@keyframes giro{to{transform:rotate(360deg)}}
+.espera-titulo{font-size:.9rem;font-weight:700;color:#4f9}
+.espera-detalle{font-size:.8rem;color:#bbb;margin-top:3px}
 
-#estado{margin-top:14px;font-size:.88rem;line-height:1.45;word-break:break-word;color:#ccc}
-.ok{color:#4f9}
-.err{color:#f55}
-a.dl{display:inline-block;margin-top:8px;color:#000;background:#4f9;padding:7px 12px;border-radius:5px;text-decoration:none;font-weight:700;font-size:.85rem}
+.resultado{margin-top:16px;font-size:.88rem;line-height:1.45;word-break:break-word}
+.ok{color:#4f9;font-weight:600}
+.err{color:#ff5c5c}
+.btn-dl{display:inline-block;margin-top:10px;padding:8px 14px;border-radius:7px;background:#4f9;color:#000;text-decoration:none;font-weight:700;font-size:.85rem}
 </style>
 </head>
 <body>
-<div class="box">
-  <h1>MEDIA DOWNLOADER</h1>
-  <label for="mediaUrl">Enlace (Facebook Reel, video, etc.)</label>
-  <input type="text" id="mediaUrl" placeholder="https://www.facebook.com/share/r/...">
+<div class="card">
+  <h1>DESCARGADOR</h1>
+  <label for="enlace">Pega el enlace del video o Reel</label>
+  <input type="url" id="enlace" placeholder="https://www.facebook.com/share/r/..." autocomplete="off">
+  <button id="btnDescargar" onclick="iniciar()">Descargar</button>
 
-  <button id="btnGo" onclick="enviar()">Descargar</button>
-
-  <div id="loader" class="loader-box" aria-live="polite">
+  <div id="cartelEspera" class="espera" role="status" aria-live="polite">
     <div class="spinner"></div>
     <div>
-      <div class="loader-title" id="loaderTitle">Procesando enlace...</div>
-      <div class="loader-sub" id="loaderSub">Extrayendo y guardando en Download. No cierres esta pantalla.</div>
+      <div class="espera-titulo">Procesando descarga...</div>
+      <div class="espera-detalle" id="textoEtapa">Preparando extracción y guardado en Download.</div>
     </div>
   </div>
 
-  <div id="estado"></div>
+  <div id="resultado" class="resultado"></div>
 </div>
 
 <script>
-var KEY_EP="md_ep_v1";
-var elUrl=document.getElementById("mediaUrl");
-var elBtn=document.getElementById("btnGo");
-var elLoader=document.getElementById("loader");
-var elLoaderTitle=document.getElementById("loaderTitle");
-var elSt=document.getElementById("estado");
+// Si quieres fijar tu endpoint directamente en tu copia sin usar #ep=, escríbelo aquí:
+// Ejemplo: var ENDPOINT_INTERNO = "https://mi-tunel.trycloudflare.com";
+var ENDPOINT_INTERNO = "";
 
-// Permite configurar el endpoint silenciosamente via hash (#ep=...) y limpiarlo de la barra
-(function initEndpoint(){
-  if(location.hash && location.hash.indexOf("#ep=")===0){
-    var epFromHash=decodeURIComponent(location.hash.slice(4)).trim();
-    if(epFromHash){
-      localStorage.setItem(KEY_EP,epFromHash);
-      history.replaceState(null,"",location.pathname+location.search);
+var CLAVE_STORAGE = "dl_srv_cfg";
+var elEnlace = document.getElementById("enlace");
+var elBtn = document.getElementById("btnDescargar");
+var elEspera = document.getElementById("cartelEspera");
+var elEtapa = document.getElementById("textoEtapa");
+var elRes = document.getElementById("resultado");
+var temporizador = null;
+
+(function cargarConfig(){
+  if(location.hash && location.hash.indexOf("#ep=") === 0){
+    var desdeHash = decodeURIComponent(location.hash.slice(4)).trim();
+    if(desdeHash){
+      try{ localStorage.setItem(CLAVE_STORAGE, desdeHash); }catch(e){}
+      history.replaceState(null, "", location.pathname + location.search);
     }
   }
 })();
 
-function getEndpoint(){
-  return (localStorage.getItem(KEY_EP)||"").trim().replace(/\/+$/,"");
-}
-
-function setCargando(activa,texto){
-  elBtn.disabled=activa;
-  if(activa){
-    elLoaderTitle.textContent=texto||"Procesando enlace...";
-    elLoader.classList.add("active");
-    elSt.innerHTML="";
-  }else{
-    elLoader.classList.remove("active");
+function obtenerBase(){
+  if(ENDPOINT_INTERNO && ENDPOINT_INTERNO.trim()){
+    return ENDPOINT_INTERNO.trim().replace(/\/+$/, "");
+  }
+  try{
+    return (localStorage.getItem(CLAVE_STORAGE) || "").trim().replace(/\/+$/, "");
+  }catch(e){
+    return "";
   }
 }
 
-function enviar(){
-  var base=getEndpoint();
-  var url=elUrl.value.trim();
+function mostrarEspera(activa, etapa){
+  elBtn.disabled = activa;
+  if(activa){
+    elEtapa.textContent = etapa || "Preparando extracción y guardado en Download.";
+    elEspera.classList.add("visible");
+    elRes.innerHTML = "";
+  }else{
+    elEspera.classList.remove("visible");
+  }
+}
+
+function limpiarPoll(){
+  if(temporizador){
+    clearInterval(temporizador);
+    temporizador = null;
+  }
+}
+
+function iniciar(){
+  limpiarPoll();
+  var base = obtenerBase();
+  var url = elEnlace.value.trim();
+
   if(!url){
-    elSt.innerHTML='<span class="err">Introduce un enlace válido.</span>';
+    elRes.innerHTML = '<span class="err">Debes pegar un enlace antes de continuar.</span>';
     return;
   }
   if(!base){
-    elSt.innerHTML='<span class="err">Servicio no configurado en este navegador.</span>';
+    elRes.innerHTML = '<span class="err">El servicio de descarga no está vinculado en este navegador.</span>';
     return;
   }
 
-  setCargando(true,"Conectando y descargando...");
+  mostrarEspera(true, "Enviando enlace al servidor...");
 
-  fetch(base+"/api/descargar",{
-    method:"POST",
-    headers:{"Content-Type":"application/json"},
-    body:JSON.stringify({url:url})
+  fetch(base + "/api/descargar", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({url: url})
   })
-  .then(function(r){return r.json().then(function(d){return{status:r.status,data:d};});})
-  .then(function(res){
-    setCargando(false);
-    if(!res.data.ok){
-      elSt.innerHTML='<span class="err">Error: '+(res.data.error||"No se pudo completar la descarga")+'</span>';
+  .then(function(r){ return r.json(); })
+  .then(function(data){
+    if(!data.ok || !data.job_id){
+      mostrarEspera(false);
+      elRes.innerHTML = '<span class="err">' + (data.error || "No se pudo iniciar la descarga.") + '</span>';
       return;
     }
-    var fileUrl=base+"/descargas/"+encodeURIComponent(res.data.archivo);
-    elSt.innerHTML='<span class="ok">Listo: '+res.data.archivo+'</span><br><a class="dl" id="autoDl" href="'+fileUrl+'" download>Guardar en Download</a>';
-    var link=document.getElementById("autoDl");
-    if(link){link.click();}
+    consultarEstado(base, data.job_id);
   })
   .catch(function(){
-    setCargando(false);
-    elSt.innerHTML='<span class="err">No se pudo conectar con el servidor de descarga.</span>';
+    mostrarEspera(false);
+    elRes.innerHTML = '<span class="err">No hay conexión con el servidor de descarga.</span>';
   });
+}
+
+function consultarEstado(base, jobId){
+  temporizador = setInterval(function(){
+    fetch(base + "/api/estado/" + encodeURIComponent(jobId))
+      .then(function(r){ return r.json(); })
+      .then(function(st){
+        if(!st.ok){
+          limpiarPoll();
+          mostrarEspera(false);
+          elRes.innerHTML = '<span class="err">' + (st.error || "Error consultando estado.") + '</span>';
+          return;
+        }
+        if(st.estado === "procesando"){
+          elEtapa.textContent = st.etapa || "Descargando video...";
+          return;
+        }
+        limpiarPoll();
+        mostrarEspera(false);
+
+        if(st.estado === "error"){
+          elRes.innerHTML = '<span class="err">Error: ' + (st.error || "Fallo al descargar.") + '</span>';
+          return;
+        }
+
+        if(st.estado === "listo" && st.archivo){
+          var urlArchivo = base + "/descargas/" + encodeURIComponent(st.archivo);
+          elRes.innerHTML =
+            '<span class="ok">Guardado en Download: ' + st.archivo + '</span><br>' +
+            '<a class="btn-dl" id="enlaceAuto" href="' + urlArchivo + '" download>Guardar en Download</a>';
+          var a = document.getElementById("enlaceAuto");
+          if(a){ a.click(); }
+        }
+      })
+      .catch(function(){
+        limpiarPoll();
+        mostrarEspera(false);
+        elRes.innerHTML = '<span class="err">Se perdió la conexión durante la descarga.</span>';
+      });
+  }, 1000);
 }
 </script>
 </body>
 </html>
-
-
-
-
-
-
-
-
-
-
-
