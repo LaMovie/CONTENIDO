@@ -45,8 +45,9 @@ button:disabled{opacity:.45;cursor:not-allowed}
 </div>
 
 <script>
-// REEMPLAZA ESTA URL POR LA DE TU SERVIDOR (Render / Cloudflare Tunnel) ANTES DE SUBIR A GITHUB:
-var API_BASE = "https://tricks-jesus-samples-guild.trycloudflare.com";
+var API_BASE = "https://preview-sandbox--6b1a061bb1c1d128db887339.base44.app";
+var RESOLVER = API_BASE + "/api/public-routes/resolver";
+var DESCARGA = API_BASE + "/api/public-routes/bajar";
 
 var elUrl = document.getElementById("url");
 var elBtn = document.getElementById("btn");
@@ -64,7 +65,7 @@ function procesar(){
   elLoad.classList.add("on");
   elRes.innerHTML = "";
 
-  fetch(API_BASE.replace(/\/+$/, "") + "/api/resolver", {
+  fetch(RESOLVER, {
     method: "POST",
     headers: {"Content-Type": "application/json"},
     body: JSON.stringify({url: link})
@@ -79,7 +80,7 @@ function procesar(){
       return;
     }
 
-    var descargaFinal = API_BASE.replace(/\/+$/, "") + "/api/bajar?u=" + encodeURIComponent(d.direct_url) + "&n=" + encodeURIComponent(d.titulo);
+    var descargaFinal = DESCARGA + "?u=" + encodeURIComponent(d.direct_url) + "&n=" + encodeURIComponent(d.titulo);
 
     elRes.innerHTML =
       '<span class="ok">Listo: ' + d.titulo + '</span>' +
