@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+   <meta charset="UTF-8"/>
+   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+   <title>🧋 H D M 🧋</title>
+   <link rel="stylesheet" href="Style.css"/>
+<style>
+body {
+    background: #000;
+    color: #fff;
+    font-family: sans-serif;
+    margin: 0;
+    padding: 16px;
+}
+iframe {
+    width: 100%;
+    height: 40vh;
+    border-radius: 20px;
+    background: url(https://lamovie.github.io/La-Movie-Delux/IMG/imagen_192.jpg);
+    background-size: cover;
+    background-position: center;
+}
+h3 {
+    color: #4f3;
+    margin: 14px 0;
+}
+#Lista {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    padding: 0;
+    margin: 0 0 18px 0;
+    list-style: none;
+    font-weight: bold;
+}
+.temp-btn {
+    padding: 12px 20px;
+    border: 2px solid #aaa;
+    border-radius: 16px;
+    color: gold;
+    background: #111;
+    cursor: pointer;
+    transition: transform 0.2s, border-color 0.2s, color 0.2s;
+}
+.temp-btn:hover {
+    transform: scale(1.06);
+    border-color: #4f3;
+}
+.temp-btn.active {
+    color: #00f7ff;
+    border-color: #00f7ff;
+    background: #0a192f;
+}
+#CapsRow {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 14px;
+    max-width: 100%;
+    background: #111;
+    border: 1px solid #333;
+    border-radius: 16px;
+    scrollbar-width: thin;
+    scrollbar-color: #4f3 #111;
+}
+#CapsRow::-webkit-scrollbar {
+    height: 8px;
+}
+#CapsRow::-webkit-scrollbar-track {
+    background: #111;
+    border-radius: 10px;
+}
+#CapsRow::-webkit-scrollbar-thumb {
+    background: #4f3;
+    border-radius: 10px;
+}
+.cap-item {
+    flex: 0 0 auto;
+    padding: 12px 18px;
+    border: 2px solid #555;
+    border-radius: 14px;
+    color: gold;
+    background: #000;
+    font-weight: bold;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: transform 0.2s, border-color 0.2s, color 0.2s;
+}
+.cap-item:hover {
+    transform: translateY(-2px);
+    border-color: gold;
+}
+.cap-item.active {
+    color: #4f3;
+    border-color: #4f3;
+    background: #0d2212;
+}
+
+@media (min-width: 500px) {
+    #I {
+        width: 60%;
+        height: 65vh;
+    }
+    #CapsRow {
+        width: 75%;
+    }
+}
+</style>
+</head>
+<body>
+<center>
+
+   <iframe id="I" src="" frameborder="0" allowfullscreen="true" allow="encrypted-media; autoplay"></iframe>
+
+<h3 id="H">🔮His Dark Materials</h3>
+   
+   <div id="CapsRow"></div></br>
+     <ul id="Lista"></ul>
+
+</center>
+
+<script>
+var VIDEOS = [
+  { NAME: "🔮TEMPORADA 1", URL: "",
+   CAPS: [
+      { cap: "1x01", link: "https://drive.google.com/file/d/1fBkNa3wLXLO78D_Ql4bhhxBM5BcJkIK7/view?usp=drivesdk" },
+      { cap: "1x02", link: "https://drive.google.com/file/d/1f19ZykFsX8Kue4oq9Mo0fy5dZ3RwG7Af/view?usp=drivesdk" },
+      { cap: "1x03", link: "https://drive.google.com/file/d/1f4_6Xhl9NxjeVdKbnCpewkt2MuqBAvNc/view?usp=drivesdk" },
+      { cap: "1x04", link: "https://drive.google.com/file/d/1f6ou15EgURYhnC9zxvl22JiaMUFrN5EO/view?usp=drivesdk" },
+      { cap: "1x05", link: "https://drive.google.com/file/d/1f9s_yBwuPQoh_oe60BmvdNog0kPG6l1D/view?usp=drivesdk" },
+      { cap: "1x06", link: "https://drive.google.com/file/d/1fYGZ_v0htUo1yu51bbGMS5KBEM009gMN/view?usp=drivesdk" },
+      { cap: "1x07", link: "https://drive.google.com/file/d/1fZbB6vp2NuJfqZSVbiwBSSp-jlaa43FG/view?usp=drivesdk" },
+      { cap: "1x08", link: "https://drive.google.com/file/d/1fcLQwVR0BM3FHSlWlECp7dxmWvnGkV2h/view?usp=drivesdk" }
+     ]
+   },
+  { NAME: "🔮TEMPORADA 2", URL: "",
+   CAPS: [
+      { cap: "2x01", link: "https://drive.google.com/file/d/1NgQS9PUk4LJR7oNOCmfr0DtzAcJhMgUi/view?usp=drivesdk" },
+      { cap: "2x02", link: "https://drive.google.com/file/d/1Nl9-1neQP78-LZV_fDXno1QxFZmUcuKk/view?usp=drivesdk" },
+      { cap: "2x03", link: "https://drive.google.com/file/d/1O0d3UP2xWhhKVI9kB981iOWAoy0Rhv3a/view?usp=drivesdk" },
+      { cap: "2x04", link: "https://drive.google.com/file/d/1NrSXRN1qwZsLzgxUt5gbfbUzysMbOaWG/view?usp=drivesdk" },
+      { cap: "2x05", link: "https://drive.google.com/file/d/1OBgV0y2AEhOuM1wUTSOC5o0jw7EdVW67/view?usp=drivesdk" },
+      { cap: "2x06", link: "https://drive.google.com/file/d/1OCHeYEkD8eKbsJPjRrskB3iz46yOVUMP/view?usp=drivesdk" },
+      { cap: "2x07", link: "https://drive.google.com/file/d/1OH5HDAYdtxiX08pH9t9ZrmA5TNiVELeX/view?usp=drivesdk" }
+     ]
+   },
+  { NAME: "🔮TEMPORADA 3", URL: "",
+   CAPS: [
+      { cap: "3x01", link: "https://drive.google.com/file/d/1OqCcCD2B89gUYAMpP5bmHTbcZPf67KMW/view?usp=drivesdk" },
+      { cap: "3x02", link: "https://drive.google.com/file/d/1OVIaGzBybnogSOlpVufD0hy6iTcJp5_t/view?usp=drivesdk" },
+      { cap: "3x03", link: "https://drive.google.com/file/d/1PIA2euTzsPrZKbognadN2PBD_DusqUwa/view?usp=drivesdk" },
+      { cap: "3x04", link: "https://drive.google.com/file/d/1PNDHAWhkS5X3AuLjEdsSnQKXlO8QYSPG/view?usp=drivesdk" },
+      { cap: "3x05", link: "https://drive.google.com/file/d/1wZC_qyU8kQiMIr512rijbKY8xYkf7CBF/view?usp=drivesdk" },
+      { cap: "3x06", link: "https://drive.google.com/file/d/1a6p86RIoTxQV_JmvvrcPDhATNzss1m7M/view?usp=drivesdk" },
+      { cap: "3x07", link: "https://drive.google.com/file/d/1qQRfQ63I3ycUXZfkjDJgROKfjYDhaPh1/view?usp=drivesdk" },
+      { cap: "3x08", link: "https://drive.google.com/file/d/1PfspbNEo6-qVoeXMzHKADTc1A8UBFeyL/view?usp=drivesdk" }
+     ]
+   }
+];
+
+var lista = document.getElementById("Lista");
+var capsRow = document.getElementById("CapsRow");
+var iframe = document.getElementById("I");
+var titulo = document.getElementById("H");
+
+function toPreview(url) {
+  return url.replace(/\/view(\?.*)?$/, "/preview");
+}
+
+function renderCaps(tempObj) {
+  capsRow.innerHTML = "";
+  titulo.textContent = "🔮His Dark Materials - " + tempObj.NAME;
+
+  tempObj.CAPS.forEach(function(item, idx) {
+    var btn = document.createElement("div");
+    btn.className = "cap-item";
+    btn.textContent = item.cap;
+    btn.onclick = function() {
+      var allCaps = capsRow.querySelectorAll(".cap-item");
+      allCaps.forEach(function(el) { el.classList.remove("active"); });
+      btn.classList.add("active");
+      iframe.src = toPreview(item.link);
+      titulo.textContent = "🔮His Dark Materials (" + item.cap + ")";
+    };
+    if (idx === 0) {
+      btn.classList.add("active");
+      iframe.src = 'https://www.yout-ube.com/watch?v=dnO1Pkw0YgA';
+    }
+    capsRow.appendChild(btn);
+  });
+}
+
+VIDEOS.forEach(function(vid, index) {
+  var li = document.createElement("li");
+  li.className = "temp-btn";
+  li.textContent = vid.NAME;
+  li.onclick = function() {
+    var allTemps = lista.querySelectorAll(".temp-btn");
+    allTemps.forEach(function(el) { el.classList.remove("active"); });
+    li.classList.add("active");
+    renderCaps(vid);
+  };
+  if (index === 0) {
+    li.classList.add("active");
+    renderCaps(vid);
+  }
+  lista.appendChild(li);
+});
+</script>
+</body>
+</html>
