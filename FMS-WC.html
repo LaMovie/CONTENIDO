@@ -26,6 +26,27 @@ body {
     border-radius: 20px;
     border: .5px solid #aaa;
 }
+@media (min-width: 768px) {
+    center {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+    }
+    #F {
+        width: 68%;
+        height: 85vh;
+        order: 1;
+    }
+    #Chat {
+        width: 30%;
+        height: 85vh;
+        order: 2;
+    }
+    marquee {
+        width: 100%;
+        order: 3;
+    }
+}
 </style>
 </head>
 <body>
@@ -35,11 +56,10 @@ body {
   <iframe id="Chat" src="https://lamovie.github.io/CHAT-TV?chat"></iframe>
      
 </center>
-<script>
-  
-</script>
 </body>
 </html>
+
+
 
 
 
