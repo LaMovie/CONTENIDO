@@ -23,7 +23,7 @@ body, html {
 .MainContainer {
     width: 100vw;
     height: 100vh;
-    background: url(https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjhfC6djumTYBbe3X32ZkxYtk1tBp_Wyxjs_e1qib4r5xIzSZRuCCkFJJMpwBQ6jshYGWv70Ai99NjLipOYF0RWG-yCOoePQAnwbCO5U7m58vGKcpZyKBtjiSvCnzjN8nrRFWSjl6dEog_8HnnCGGRWlijbIebka8Yt_yYMixLzVcc-puOkyxJd0xiH2Q/s720/48f3b0d550e54d58b38e58b7874c192d.gif);
+    background: url(https://archive.org/download/mi-surti-ya/LaMovieJoe.gif);
     background-size: cover;
     background-position: center;
     display: flex;
@@ -60,25 +60,28 @@ body, html {
 /* Contenedor de botones compactos */
 .Descargar {
     margin-top: 20px;
-    width: 100%;
-    display: flex;
-    justify-content: center;
+    width: 90%;
+    max-width: 500px;
 }
 
-ul {
+.Descargar ul {
     padding: 0;
-    margin: 0;
+    margin-left: 3vh;
+    width: 90%;
+    height: 90%;
     list-style: none;
-    text-align: center;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
 }
 
-ul li h1 {    
-    font-size: 1.1rem; 
-    padding: 10px 20px;
-    margin: 10px 0;
+.Descargar ul li h1 {
+    font-size: 1.1rem;
+    padding: 12px 14px;
+    margin: 0;
     transition: .5s;
-    border-radius: 20px; 
-    background: url(https://bit.ly/3RmINlu);     
+    border-radius: 20px;
+    background: url(IMG/boton.gif);
     background-size: cover;
     box-shadow: 0px 0px 20px red;
     color: #fff;
@@ -150,7 +153,8 @@ a { text-decoration: none; }
 
     <div class="Descargar">
         <ul>    
-            <li><a href="https://lamovie.github.io/-INICIO/LA%20MOVIE%20LITE.apk"><h1>🔥 La Movie APK 🔥</h1></a></li>
+            <li><a href="https://lamovie.github.io/-INICIO/LA%20MOVIE%20LITE.apk"><h1>🔥 LaMovie APK 🔥</h1></a></li>
+            <li><a href="https://archive.org/download/mi-surti-ya/LaMovie%201.0.0.exe"><h1>💻 LaMovie PC 💻</h1></a></li>
             <li><a href="https://archive.org/download/mi-surti-ya/AIDA-TV.apk"><h1>👄 AIDA-TV 👅</h1></a></li>
             
             <li><a href="https://archive.org/download/la-movie_202508/Music-Cloud.apk"><h1>😈 MUSIC CLOUD 😈</h1></a></li>
