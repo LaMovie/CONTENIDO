@@ -6,10 +6,9 @@
      <title>🍿HÉROES</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Lacquer&display=swap');
-body{
+body {
    color: red;
-   width: 97%;
-   position: fixed;
+/* position: fixed; */
    background: black;
    font-family: 'Lacquer', cursive;
 }
@@ -17,7 +16,7 @@ body{
     width: 100%;    
     aspect-ratio: 16/13; 
 }
-.Contenedor{
+.Contenedor {
     gap: 10px;
     top: 1vh;
     width: 98%;
@@ -29,7 +28,7 @@ body{
     flex-direction: row;
     justify-content: center;    
 }    
-.Contenedor img{
+.Contenedor img {
     width: 100%;
     height: 10vh;
     flex-grow: 1;     
@@ -43,8 +42,7 @@ body{
 .Container {
     width: 95%;
     scale: 90%;
-    margin: 1vh;
-    max-width: 1000px;
+    margin: 1vh;    
 }
 .Grid {
     gap: 10px;
@@ -75,16 +73,54 @@ body{
     height: 7vh;
     position: fixed;
     border-radius: 20px;
-    background: transparent;
+    background: blue;
+}
+.Grid a.active {
+    color: #000;
+    background: #4f9;
+}
+
+@media (min-width: 500px) {
+    #ALL {
+        display: flex;
+        flex-direction: row;
+        align-items: flex-start;
+        justify-content: space-around;
+    }
+    #L {
+        width: 40%;
+    }
+    #R {
+        width: 30%;
+        display: grid;
+        margin-top: 10vh;
+        place-items: center;
+    }
+    .Contenedor {
+        position: relative;
+    }
+    .Container {
+        scale: 100%;
+    }
+    .Modal {
+        display: none;
+    }
+    #Video {
+        margin-top: -15vh;
+    }
 }
 </style>
 </head>
 <body> 
-          <center>
+          
+  <div id="ALL">
+     <div id="L">
+     
 <iframe id="Video" src="https://www.iq.com/play/heroes-episode-1-19rz4atixg?lang=en_us" scrolling="no" frameborder="0" allowfullscreen="true" allow="encrypted-media" name="WILLOW"></iframe>
-
-  <h1 style="color: white"></h1>       
-           </center>
+  
+</div>     
+               
+  <div id="R">
      <div class="Contenedor"> 
        <h3 id="H3">HÉROES</h3>            
               </div>
@@ -137,14 +173,35 @@ body{
             <a href="#" onclick='playVideo("https://www.iq.com/play/h%C3%A9roes-episodio-44-29m6njssnb0?lang=es_mx")'>44</a>
             <a href="#" onclick='playVideo("https://www.iq.com/play/h%C3%A9roes-episodio-45-uxv7ja07pg?lang=es_mx")'>45</a>
         </div>
-    </div>   
+     </div>   
+  </div>
+</div>    
 <script>
-    function playVideo(videoUrl) {
-      Video.src = videoUrl;
-      Video.load();
-      Video.play();
+var CAP = document.querySelectorAll('.Grid a');
+
+function playVideo(videoUrl, linkEl) {
+    if (!videoUrl) return;
+    Video.src = videoUrl;
+    CAP.forEach(function(c) {
+        c.classList.remove('active');
+    });
+    if (linkEl) {
+        linkEl.classList.add('active');
+    }
 }
-</script>       
+
+CAP.forEach(function(c) {
+    var rawOnclick = c.getAttribute('onclick') || '';
+    var match = rawOnclick.match(/playVideo\(["']([^"']+)["']\)/);
+    var url = match ? match[1] : c.getAttribute('href');
+
+    c.removeAttribute('onclick');
+    c.addEventListener('click', function(e) {
+        e.preventDefault();
+        playVideo(url, c);
+    });
+});
+</script>
 </body>
 </html>
 
