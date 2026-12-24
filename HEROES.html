@@ -102,15 +102,26 @@ body {
     .Contenedor::-webkit-scrollbar {
         display: none;
     }
-    .Container {
-        scale: 100%;
+        .Grid {
+        scrollbar-width: thin;
+        scrollbar-color: #4f9 #111;
     }
-    .Container::-webkit-scrollbar-track {
-        background: gray;
+    .Grid::-webkit-scrollbar {
+        width: 8px;
+    }
+    .Grid::-webkit-scrollbar-track {
+        background: #111;
         border-radius: 4px;
     }
-    .Container::-webkit-scrollbar-thumb {
-        background: rgba(255, 255, 255, 0.1);
+    .Grid::-webkit-scrollbar-thumb {
+        background: #4f9;
+        border-radius: 4px;
+    }
+    .Grid::-webkit-scrollbar-thumb:hover {
+        background: #4f3;
+    }
+    .Container {
+        scale: 100%;
     }
     .Modal {
         display: none;
