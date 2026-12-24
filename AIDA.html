@@ -114,7 +114,7 @@
 </head>
 <body>
          <div id="All"> 
-  <video poster="https://lamovie.github.io/MENU/IMG/imagen_002.gif" id="vid" src="https://archive.org/download/aida-pack-videos-01/Aida%20Cap%C3%ADtulo%201%C3%9707%20Memorias%20de%20una%20Fulana%20%28Esperanza%20Sur%29.mp4" preload muted autoplay controls></video>
+  <video poster="https://lamovie.github.io/MENU/IMG/imagen_002.gif" id="vid" src="https://archive.org/download/aida-pack-videos-01/Aida%20Cap%C3%ADtulo%201%C3%9707%20Memorias%20de%20una%20Fulana%20%28Esperanza%20Sur%29.mp4" preload controls></video>
 
   <div id="Total">
     <details name="info">
@@ -265,6 +265,10 @@
     var links = document.querySelectorAll('#Total a');
     var imgs = document.querySelectorAll('#Total img');
 
+    setInterval(() => {
+       vid.play();
+   }, 3000);
+    
     imgs.forEach(function(img) {
       img.src = 'https://lamovie.github.io/MENU/IMG/imagen_12.jpg';
     });
