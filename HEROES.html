@@ -73,7 +73,7 @@ body {
     height: 7vh;
     position: fixed;
     border-radius: 20px;
-    background: blue;
+    background: transparent;
 }
 .Grid a.active {
     color: #000;
@@ -99,8 +99,18 @@ body {
     .Contenedor {
         position: relative;
     }
+    .Contenedor::-webkit-scrollbar {
+        display: none;
+    }
     .Container {
         scale: 100%;
+    }
+    .Container::-webkit-scrollbar-track {
+        background: gray;
+        border-radius: 4px;
+    }
+    .Container::-webkit-scrollbar-thumb {
+        background: rgba(255, 255, 255, 0.1);
     }
     .Modal {
         display: none;
